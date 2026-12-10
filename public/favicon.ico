@@ -1,0 +1,6 @@
+public/favicon.ico
+<img
+  src="/favicon.ico"
+  alt="favicon.ico"
+  className="w-48 h-48 object-contain mx-auto rounded-lg border"
+/>
