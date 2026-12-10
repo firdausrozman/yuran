@@ -360,7 +360,7 @@ export default function YuranSekolahPage() {
         <header className="bg-white border border-slate-200 rounded-2xl p-5">
           <h1 className="text-xl font-bold text-slate-900">Pendaftaran & Yuran Sekolah</h1>
           <p className="text-sm text-slate-600">
-
+          
           </p>
         </header>
 
