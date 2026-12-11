@@ -12,7 +12,7 @@ const CLASS_OPTIONS = ["1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B
 
 // Harga tetap item lain
 const PRICES = {
-  pendaftaran: 30,
+  pendaftaran: 10,
   setahun: 143,
   enamBulan: 78,
   januari: 13,
