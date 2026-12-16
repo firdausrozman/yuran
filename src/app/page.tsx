@@ -24,7 +24,7 @@ const PRICES = {
   yuranSrai: 10,
   notaUpkk: 100,
   latihTubiSrai: 40,
-  bukuTulis: 6.40,
+  bukuTulis: 6.4,
   tandaNamaSet: 5,
   lencanaUnit: 1,
 };
@@ -349,7 +349,7 @@ export default function YuranSekolahPage() {
         }),
       });
 
-           setSubmittedMsg(
+      setSubmittedMsg(
         `Pendaftaran & gambar resit untuk ${studentName.trim()} (${studentCategory} • Kelas ${studentClass}) telah dihantar ke Google Sheet tab "${studentClass}".`
       );
       setStudentName("");
@@ -366,3 +366,566 @@ export default function YuranSekolahPage() {
     }
   };
 
+  return (
+    <main className="min-h-screen bg-[#F8FAFC] text-[#1E293B] text-[16px] leading-relaxed p-4 md:p-8">
+      <div className="max-w-3xl mx-auto space-y-6">
+        <header className="bg-white border border-slate-200 rounded-2xl p-5">
+          <h1 className="text-xl font-bold text-slate-900">Pendaftaran & Yuran Sekolah</h1>
+          <p className="text-sm text-slate-600"></p>
+        </header>
+
+        <form onSubmit={handleSubmitPayment} className="space-y-5">
+          {/* Maklumat Murid */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <h2 className="font-semibold text-lg">Maklumat Murid</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              {(["Murid Lama", "Murid Baru"] as StudentCategory[]).map((cat) => {
+                const active = studentCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setStudentCategory(cat)}
+                    className={`py-2.5 px-4 rounded-xl border font-medium text-sm ${
+                      active
+                        ? "bg-emerald-700 text-white border-emerald-700"
+                        : "bg-[#F8FAFC] text-slate-700 border-slate-300"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Nama Penuh Anak
+                </label>
+                <input
+                  type="text"
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="Contoh: Muhammad Adam Bin Abdullah"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
+                <select
+                  value={studentClass}
+                  onChange={(e) => setStudentClass(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC]"
+                >
+                  {CLASS_OPTIONS.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          {/* BAHAGIAN A: YURAN */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <h2 className="font-semibold text-lg">Bahagian A: Yuran</h2>
+
+            {isNewStudent && (
+              <div className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <div>
+                  <p className="font-medium">Pendaftaran</p>
+                  <span className="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    Wajib Dibayar (Murid Baru)
+                  </span>
+                </div>
+                <span className="font-semibold">RM {PRICES.pendaftaran.toFixed(2)}</span>
+              </div>
+            )}
+
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="font-medium">Tempoh Bayaran (Boleh pilih salah satu)</p>
+                {tempohPlan !== "none" && (
+                  <button
+                    type="button"
+                    onClick={() => setTempohPlan("none")}
+                    className="text-xs text-slate-600 underline"
+                  >
+                    Kosongkan pilihan
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTempohPlan((prev) => (prev === "setahun" ? "none" : "setahun"))
+                  }
+                  className={`p-3 rounded-xl border text-left transition ${
+                    tempohPlan === "setahun"
+                      ? "bg-emerald-700 text-white border-emerald-700"
+                      : "bg-white text-slate-800 border-slate-300"
+                  }`}
+                >
+                  <span className="font-semibold block">Setahun</span>
+                  <span className="text-sm opacity-90">RM {PRICES.setahun.toFixed(2)}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTempohPlan((prev) => (prev === "enam_bulan" ? "none" : "enam_bulan"))
+                  }
+                  className={`p-3 rounded-xl border text-left transition ${
+                    tempohPlan === "enam_bulan"
+                      ? "bg-emerald-700 text-white border-emerald-700"
+                      : "bg-white text-slate-800 border-slate-300"
+                  }`}
+                >
+                  <span className="font-semibold block">6 Bulan</span>
+                  <span className="text-sm opacity-90">RM {PRICES.enamBulan.toFixed(2)}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {isSetahunSelected && (
+                <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
+                  Pilihan <strong>Setahun</strong> aktif: Januari dan November tidak dikira.
+                </p>
+              )}
+
+              <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={countJanuari}
+                    disabled
+                    onChange={() => {}}
+                    className="w-5 h-5 accent-emerald-700"
+                  />
+                  <div>
+                    <span className="font-medium block">Januari</span>
+                    <span className="text-xs text-slate-600">
+                      {isSetahunSelected
+                        ? "Tidak dikira kerana pilih Setahun"
+                        : "Wajib (Murid Baru & Lama)"}
+                    </span>
+                  </div>
+                </div>
+                <span className="font-semibold">
+                  RM {countJanuari ? PRICES.januari.toFixed(2) : "0.00"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={countNovember}
+                    disabled
+                    onChange={() => {}}
+                    className="w-5 h-5 accent-emerald-700"
+                  />
+                  <div>
+                    <span className="font-medium block">November</span>
+                    <span className="text-xs text-slate-600">
+                      {isSetahunSelected
+                        ? "Tidak dikira kerana pilih Setahun"
+                        : "Wajib (Murid Baru & Lama)"}
+                    </span>
+                  </div>
+                </div>
+                <span className="font-semibold">
+                  RM {countNovember ? PRICES.november.toFixed(2) : "0.00"}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* BAHAGIAN B: YURAN TAMBAHAN */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h2 className="font-semibold text-lg">Bahagian B: Yuran Tambahan</h2>
+
+            {isNewStudent && (
+              <>
+                <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                  <span>
+                    Fail Murid{" "}
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                      Wajib Murid Baru
+                    </span>
+                  </span>
+                  <span className="font-semibold">RM {PRICES.failMurid.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                  <span>
+                    Buku Prestasi{" "}
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                      Wajib Murid Baru
+                    </span>
+                  </span>
+                  <span className="font-semibold">RM {PRICES.bukuPrestasi.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                  <span>
+                    Buku Peraturan{" "}
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                      Wajib Murid Baru
+                    </span>
+                  </span>
+                  <span className="font-semibold">RM {PRICES.bukuPeraturan.toFixed(2)}</span>
+                </div>
+              </>
+            )}
+
+            <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+              <span>
+                Peperiksaan dan Kokurikulum{" "}
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">Wajib</span>
+              </span>
+              <span className="font-semibold">RM {PRICES.peperiksaanKoko.toFixed(2)}</span>
+            </div>
+
+            <div
+              className={`flex items-center justify-between p-3 rounded-xl border border-slate-200 ${
+                eligibleSrai ? "bg-[#F8FAFC]" : "bg-slate-100/80 opacity-65"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={eligibleSrai}
+                  disabled
+                  onChange={() => {}}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <div>
+                  <span className="font-medium block">
+                    Yuran SRAI{" "}
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded ml-1 ${
+                        eligibleSrai
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {eligibleSrai ? "Wajib Kelas 6A/6B" : "Khusus Kelas 6A & 6B Sahaja"}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span className="font-semibold">
+                RM {eligibleSrai ? PRICES.yuranSrai.toFixed(2) : "0.00"}
+              </span>
+            </div>
+          </section>
+
+          {/* BAHAGIAN C: YURAN BUKU */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h2 className="font-semibold text-lg">Bahagian C: Yuran Buku (Tahun {yearLevel})</h2>
+
+            <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={optBukuTeks}
+                  onChange={(e) => setOptBukuTeks(e.target.checked)}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <span>Buku Teks (Boleh pilih • Tahun {yearLevel})</span>
+              </div>
+              <span className="font-semibold">RM {currentYearPrices.bukuTeks.toFixed(2)}</span>
+            </label>
+
+            <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+              <span>
+                Aktiviti{" "}
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                  Wajib Tahun {yearLevel}
+                </span>
+              </span>
+              <span className="font-semibold">RM {currentYearPrices.aktiviti.toFixed(2)}</span>
+            </div>
+
+            <div
+              className={`flex items-center justify-between p-3 rounded-xl border border-slate-200 ${
+                eligibleNotaUpkk ? "bg-[#F8FAFC]" : "bg-slate-100/80 opacity-65"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={eligibleNotaUpkk}
+                  disabled
+                  onChange={() => {}}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <div>
+                  <span className="font-medium block">
+                    Nota UPKK{" "}
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded ml-1 ${
+                        eligibleNotaUpkk
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {eligibleNotaUpkk ? "Wajib Kelas 5A/5B" : "Khusus Kelas 5A & 5B Sahaja"}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span className="font-semibold">
+                RM {eligibleNotaUpkk ? PRICES.notaUpkk.toFixed(2) : "0.00"}
+              </span>
+            </div>
+
+            <div
+              className={`flex items-center justify-between p-3 rounded-xl border border-slate-200 ${
+                eligibleSrai ? "bg-[#F8FAFC]" : "bg-slate-100/80 opacity-65"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={eligibleSrai}
+                  disabled
+                  onChange={() => {}}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <div>
+                  <span className="font-medium block">
+                    Latih Tubi SRAI{" "}
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded ml-1 ${
+                        eligibleSrai
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {eligibleSrai ? "Wajib Kelas 6A/6B" : "Khusus Kelas 6A & 6B Sahaja"}
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <span className="font-semibold">
+                RM {eligibleSrai ? PRICES.latihTubiSrai.toFixed(2) : "0.00"}
+              </span>
+            </div>
+
+            {eligibleLughatiAmali ? (
+              <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <span>
+                  Lughati dan Amali Solat{" "}
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                    Wajib Tahun 1
+                  </span>
+                </span>
+                <span className="font-semibold">
+                  RM {currentYearPrices.lughatiAmali.toFixed(2)}
+                </span>
+              </div>
+            ) : (
+              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={optLughatiAmali}
+                    onChange={(e) => setOptLughatiAmali(e.target.checked)}
+                    className="w-5 h-5 accent-emerald-700"
+                  />
+                  <span>Lughati dan Amali Solat (Boleh pilih • Tahun {yearLevel})</span>
+                </div>
+                <span className="font-semibold">
+                  RM {currentYearPrices.lughatiAmali.toFixed(2)}
+                </span>
+              </label>
+            )}
+
+            <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+              <span>
+                Buku Tulis{" "}
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">Wajib</span>
+              </span>
+              <span className="font-semibold">RM {PRICES.bukuTulis.toFixed(2)}</span>
+            </div>
+          </section>
+
+          {/* BAHAGIAN D: LAIN-LAIN */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <h2 className="font-semibold text-lg">Bahagian D: Lain-lain</h2>
+
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useTandaNama}
+                  onChange={(e) => setUseTandaNama(e.target.checked)}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <div>
+                  <span className="font-medium block">Tanda Nama</span>
+                  <span className="text-xs text-slate-600">
+                    1 set (2 keping) = RM {PRICES.tandaNamaSet.toFixed(2)}
+                  </span>
+                </div>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!useTandaNama || tandaNamaQty <= 1}
+                  onClick={() => setTandaNamaQty((q) => Math.max(1, q - 1))}
+                  className="w-8 h-8 rounded-lg bg-slate-200 font-bold disabled:opacity-40"
+                >
+                  -
+                </button>
+                <span className="min-w-[70px] text-center text-sm font-semibold">
+                  {tandaNamaQty} set ({tandaNamaQty * 2}kpg)
+                </span>
+                <button
+                  type="button"
+                  disabled={!useTandaNama}
+                  onClick={() => setTandaNamaQty((q) => q + 1)}
+                  className="w-8 h-8 rounded-lg bg-slate-200 font-bold disabled:opacity-40"
+                >
+                  +
+                </button>
+                <span className="font-semibold ml-2">
+                  RM {(useTandaNama ? tandaNamaQty * PRICES.tandaNamaSet : 0).toFixed(2)}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useLencana}
+                  onChange={(e) => setUseLencana(e.target.checked)}
+                  className="w-5 h-5 accent-emerald-700"
+                />
+                <div>
+                  <span className="font-medium block">Lencana</span>
+                  <span className="text-xs text-slate-600">
+                    RM {PRICES.lencanaUnit.toFixed(2)} / unit
+                  </span>
+                </div>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!useLencana || lencanaQty <= 1}
+                  onClick={() => setLencanaQty((q) => Math.max(1, q - 1))}
+                  className="w-8 h-8 rounded-lg bg-slate-200 font-bold disabled:opacity-40"
+                >
+                  -
+                </button>
+                <span className="min-w-[55px] text-center text-sm font-semibold">
+                  {lencanaQty} unit
+                </span>
+                <button
+                  type="button"
+                  disabled={!useLencana}
+                  onClick={() => setLencanaQty((q) => q + 1)}
+                  className="w-8 h-8 rounded-lg bg-slate-200 font-bold disabled:opacity-40"
+                >
+                  +
+                </button>
+                <span className="font-semibold ml-2">
+                  RM {(useLencana ? lencanaQty * PRICES.lencanaUnit : 0).toFixed(2)}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Ringkasan Jumlah, Akaun & Muat Naik Resit */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+            <div className="space-y-1.5 border-b border-slate-200 pb-4">
+              <h2 className="font-semibold text-lg mb-2">Ringkasan Bayaran</h2>
+              {breakdown.list.map((b, idx) => (
+                <div key={idx} className="flex justify-between text-sm text-slate-700">
+                  <span>
+                    [{b.section}] {b.label}
+                  </span>
+                  <span className="font-medium">RM {b.amount.toFixed(2)}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between text-lg font-bold pt-3 border-t border-slate-200">
+                <span>Jumlah Perlu Dibayar</span>
+                <span className="text-emerald-800 text-xl">RM {breakdown.total.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                Akaun Rasmi SRAR AL-ULUM
+              </p>
+              <p className="font-bold text-slate-900">BANK RAKYAT SRAR AL-ULUM</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 font-mono">
+                  BANK RAKYAT: <strong>1102114374</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyAccount}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium"
+                >
+                  {copiedAccount ? "Disalin!" : "Salin No. Akaun"}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Muat Naik Gambar Resit Pembayaran
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="block w-full text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-200 file:text-slate-800"
+              />
+              {receiptName && (
+                <p className="text-sm text-emerald-700 mt-2">Fail dipilih: {receiptName}</p>
+              )}
+              {receiptPreview && (
+                <div className="mt-3 p-2 border border-slate-200 rounded-xl bg-[#F8FAFC] inline-block">
+                  <img
+                    src={receiptPreview}
+                    alt="Pratonton Resit"
+                    className="max-h-48 rounded-lg object-contain"
+                  />
+                </div>
+              )}
+            </div>
+
+            {errorMsg && (
+              <p className="text-sm font-medium text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl">
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-semibold"
+            >
+              {isSubmitting ? "Menghantar ke Google Sheet..." : "Hantar Bukti Bayaran"}
+            </button>
+
+            {submittedMsg && (
+              <p className="text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                {submittedMsg}
+              </p>
+            )}
+          </section>
+        </form>
+      </div>
+    </main>
+  );
+}
