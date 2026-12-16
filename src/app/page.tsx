@@ -877,14 +877,7 @@ export default function YuranSekolahPage() {
                   {copiedAccount ? "Disalin!" : "Salin No. Akaun"}
                 </button>
               </div>
-              <p className="text-xs text-slate-600">
-                Pindahkan ke Akaun Rasmi SRAR AL-ULUM dan letakkan{" "}
-                <strong>
-                  Nama, {studentCategory} & Kelas {studentClass}
-                </strong>{" "}
-                pada rujukan.
-              </p>
-            </div>
+             
 
             <div>
               <label className="block text-sm font-medium mb-2">
