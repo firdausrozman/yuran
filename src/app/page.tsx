@@ -349,6 +349,20 @@ export default function YuranSekolahPage() {
         }),
       });
 
-      setSubmittedMsg(
+           setSubmittedMsg(
         `Pendaftaran & gambar resit untuk ${studentName.trim()} (${studentCategory} • Kelas ${studentClass}) telah dihantar ke Google Sheet tab "${studentClass}".`
       );
+      setStudentName("");
+      setReceiptName("");
+      setReceiptPreview("");
+      setReceiptBase64("");
+      setReceiptMimeType("");
+    } catch {
+      setErrorMsg(
+        "Gagal menghantar data ke Google Sheets. Sila semak sambungan internet atau URL Web App."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
