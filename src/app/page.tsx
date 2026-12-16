@@ -16,7 +16,7 @@ const PRICES = {
   setahun: 143,
   enamBulan: 78,
   januari: 13,
-  november:13,
+  november: 13,
   failMurid: 6,
   bukuPrestasi: 7,
   bukuPeraturan: 3,
@@ -94,6 +94,7 @@ export default function YuranSekolahPage() {
 
   // Bahagian C
   const [optBukuTeks, setOptBukuTeks] = useState<boolean>(false);
+  const [optLughatiAmali, setOptLughatiAmali] = useState<boolean>(false);
 
   // Bahagian D
   const [useTandaNama, setUseTandaNama] = useState<boolean>(false);
@@ -107,7 +108,6 @@ export default function YuranSekolahPage() {
   const [receiptBase64, setReceiptBase64] = useState<string>("");
   const [receiptMimeType, setReceiptMimeType] = useState<string>("");
   const [copiedAccount, setCopiedAccount] = useState<boolean>(false);
-  const [qrImgError, setQrImgError] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submittedMsg, setSubmittedMsg] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
@@ -123,6 +123,7 @@ export default function YuranSekolahPage() {
   const countJanuari = !isSetahunSelected;
   const countNovember = !isSetahunSelected;
 
+  const eligibleLughatiAmali = yearLevel === 1;
   const eligibleNotaUpkk = isClassYear5;
   const eligibleSrai = isClassYear6;
 
@@ -224,11 +225,19 @@ export default function YuranSekolahPage() {
         section: "Bahagian C",
       });
     }
-    list.push({
-      label: `Lughati dan Amali Solat (Wajib - Tahun ${yearLevel})`,
-      amount: currentYearPrices.lughatiAmali,
-      section: "Bahagian C",
-    });
+    if (eligibleLughatiAmali) {
+      list.push({
+        label: "Lughati dan Amali Solat (Wajib - Tahun 1)",
+        amount: currentYearPrices.lughatiAmali,
+        section: "Bahagian C",
+      });
+    } else if (optLughatiAmali) {
+      list.push({
+        label: `Lughati dan Amali Solat (Pilihan - Tahun ${yearLevel})`,
+        amount: currentYearPrices.lughatiAmali,
+        section: "Bahagian C",
+      });
+    }
     list.push({
       label: "Buku Tulis (Wajib)",
       amount: PRICES.bukuTulis,
@@ -260,8 +269,10 @@ export default function YuranSekolahPage() {
     countNovember,
     eligibleSrai,
     optBukuTeks,
+    optLughatiAmali,
     yearLevel,
     currentYearPrices,
+    eligibleLughatiAmali,
     eligibleNotaUpkk,
     useTandaNama,
     tandaNamaQty,
@@ -359,9 +370,7 @@ export default function YuranSekolahPage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <header className="bg-white border border-slate-200 rounded-2xl p-5">
           <h1 className="text-xl font-bold text-slate-900">Pendaftaran & Yuran Sekolah</h1>
-          <p className="text-sm text-slate-600">
-          
-          </p>
+          <p className="text-sm text-slate-600"></p>
         </header>
 
         <form onSubmit={handleSubmitPayment} className="space-y-5">
@@ -706,17 +715,34 @@ export default function YuranSekolahPage() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
-              <span>
-                Lughati dan Amali Solat{" "}
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
-                  Wajib Tahun {yearLevel}
+            {eligibleLughatiAmali ? (
+              <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <span>
+                  Lughati dan Amali Solat{" "}
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-200 ml-1">
+                    Wajib Tahun 1
+                  </span>
                 </span>
-              </span>
-              <span className="font-semibold">
-                RM {currentYearPrices.lughatiAmali.toFixed(2)}
-              </span>
-            </div>
+                <span className="font-semibold">
+                  RM {currentYearPrices.lughatiAmali.toFixed(2)}
+                </span>
+              </div>
+            ) : (
+              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={optLughatiAmali}
+                    onChange={(e) => setOptLughatiAmali(e.target.checked)}
+                    className="w-5 h-5 accent-emerald-700"
+                  />
+                  <span>Lughati dan Amali Solat (Boleh pilih • Tahun {yearLevel})</span>
+                </div>
+                <span className="font-semibold">
+                  RM {currentYearPrices.lughatiAmali.toFixed(2)}
+                </span>
+              </label>
+            )}
 
             <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-[#F8FAFC]">
               <span>
@@ -816,7 +842,7 @@ export default function YuranSekolahPage() {
             </div>
           </section>
 
-          {/* Ringkasan Jumlah, Akaun PIBG, QR Kod & Muat Naik Resit */}
+          {/* Ringkasan Jumlah, Akaun & Muat Naik Resit */}
           <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
             <div className="space-y-1.5 border-b border-slate-200 pb-4">
               <h2 className="font-semibold text-lg mb-2">Ringkasan Bayaran</h2>
@@ -834,55 +860,30 @@ export default function YuranSekolahPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              <div className="md:col-span-2 space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                  Akaun Rasmi SRAR AL-ULUM
-                </p>
-                <p className="font-bold text-slate-900">BANK RAKYAT SRAR AL-ULUM</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 font-mono">
-                    BANK RAKYAT: <strong>1102114374</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyAccount}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium"
-                  >
-                    {copiedAccount ? "Disalin!" : "Salin No. Akaun"}
-                  </button>
-                </div>
-                <p className="text-xs text-slate-600">
-                  Imbas Kod QR DuitNow atau pindahkan ke Akaun Rasmi SRAR AL-ULUM{" "}
-                  <strong>
-                    Nama, {studentCategory} & Kelas {studentClass}
-                  </strong>{" "}
-                  pada rujukan.
-                </p>
-              </div>
-
-              <div className="flex flex-col items-center justify-center bg-white p-3 rounded-xl border border-slate-200">
-                {!qrImgError ? (
-                  <img
-                    src="/qr-srar-al-ulum.png"
-                    alt="Kod QR SRAR AL-ULUM Sekolah"
-                    onError={() => setQrImgError(true)}
-                    className="w-32 h-32 object-contain"
-                  />
-                ) : (
-                  <div className="w-32 h-32 flex flex-col items-center justify-center bg-slate-100 rounded-lg border border-dashed border-slate-300 text-center p-2">
-                    <span className="text-xs font-semibold text-slate-700">
-                      QR DuitNow Sekolah
-                    </span>
-                    <span className="text-[11px] text-slate-500 mt-1">
-                      Letak fail <code>public/qr-pibg.png</code>
-                    </span>
-                  </div>
-                )}
-                <span className="text-[11px] font-medium text-slate-600 mt-1.5">
-                  Imbas Untuk Bayar
+            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                Akaun Rasmi SRAR AL-ULUM
+              </p>
+              <p className="font-bold text-slate-900">BANK RAKYAT SRAR AL-ULUM</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 font-mono">
+                  BANK RAKYAT: <strong>1102114374</strong>
                 </span>
+                <button
+                  type="button"
+                  onClick={handleCopyAccount}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium"
+                >
+                  {copiedAccount ? "Disalin!" : "Salin No. Akaun"}
+                </button>
               </div>
+              <p className="text-xs text-slate-600">
+                Pindahkan ke Akaun Rasmi SRAR AL-ULUM dan letakkan{" "}
+                <strong>
+                  Nama, {studentCategory} & Kelas {studentClass}
+                </strong>{" "}
+                pada rujukan.
+              </p>
             </div>
 
             <div>
