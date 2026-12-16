@@ -877,7 +877,8 @@ export default function YuranSekolahPage() {
                   {copiedAccount ? "Disalin!" : "Salin No. Akaun"}
                 </button>
               </div>
-             
+            </div>
+        
 
             <div>
               <label className="block text-sm font-medium mb-2">
